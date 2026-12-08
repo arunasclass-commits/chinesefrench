@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chinese Character Stories Quiz</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,"Noto Sans SC",sans-serif;margin:0;background:#fff6e5;color:#2b2b2b;text-align:center}
+main{max-width:620px;margin:auto;padding:12px}.card{background:#fff;border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 2px 8px #0001}
+button{font:inherit;font-size:17px;padding:10px 16px;border-radius:12px;border:2px solid #f0b43c;background:#fff;cursor:pointer;margin:4px;color:inherit}
+button:disabled{opacity:.45;cursor:default}.main{background:#ffcf5c}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}.grid button{margin:0}.done{background:#cdf2c4;border-color:#5aae4a}
+.big{font-size:52px}.py{color:#c0392b;font-size:22px}#w{display:inline-block;border:2px dashed #e5a;border-radius:14px;touch-action:none;background:#fffdf8}
+.story{text-align:left;background:#eef7ff;border-radius:12px;padding:10px;margin:8px 0}.stars{font-size:28px;letter-spacing:4px}
+.opt{display:block;width:100%;font-size:22px}.ok{background:#cdf2c4;opacity:1!important}.no{background:#f9c9c9;opacity:1!important}
+input{font:inherit;font-size:20px;padding:10px;border-radius:12px;border:2px solid #f0b43c;width:100%}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px}
+@media print{button{display:none}}
+</style></head><body><main id="m"></main>
+<script>
+const W=[["冷", "lěng", "cold", "🥶"], ["热", "rè", "hot", "🥵"], ["北京", "Běijīng", "Beijing", "🏯"], ["纽约", "Niǔyuē", "New York", "🗽"], ["冰水", "bīngshuǐ", "ice water", "🧊"], ["天气", "tiānqì", "weather", "⛅"], ["怎么样", "zěnmeyàng", "how is it?", "🤔"], ["比", "bǐ", "than, to compare", "⚖️"], ["昨天", "zuótiān", "yesterday", "📅"], ["觉得", "juéde", "to feel, to think", "💭"], ["好喝", "hǎohē", "tasty to drink", "😋"], ["很", "hěn", "very", "💯"], ["好", "hǎo", "good", "👍"], ["不", "bù", "not", "🚫"], ["也", "yě", "also, too", "➕"], ["呢", "ne", "what about …?", "❓"], ["喜欢", "xǐhuan", "to like", "❤️"], ["喝", "hē", "to drink", "🥤"], ["水", "shuǐ", "water", "💧"], ["爸爸", "bàba", "dad", "👨"], ["妈妈", "māma", "mum", "👩"], ["今天", "jīntiān", "today", "🌞"], ["去", "qù", "to go", "🚶"], ["商店", "shāngdiàn", "shop", "🏪"], ["他们", "tāmen", "they", "👥"], ["吗", "ma", "yes/no question word", "🙋"], ["了", "le", "shows something is done", "✅"]];
+const m=document.getElementById('m'),$=s=>document.querySelector(s);
+const say=t=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.7;speechSynthesis.speak(u)};
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function quiz(){const order=shuf(W.map((_,i)=>i));let q=0,score=0,wrong=[];
+function ask(){if(q===order.length)return finish();const i=order[q],[w,p,e,pic]=W[i],toMeaning=q%2===0;
+const opts=shuf([i,...shuf(order.filter(j=>j!==i)).slice(0,3)]);
+m.innerHTML=`<div class="card"><b>Question ${q+1} / ${W.length}</b>${toMeaning?`<div class="big">${w}</div><div class="py">${p}</div><p>What does it mean?</p>`:`<div class="big">${pic}</div><h2>${e}</h2><p>Which word is it?</p>`}
+${opts.map(j=>`<button class="opt" data-j="${j}">${toMeaning?W[j][2]:`${W[j][0]}<br><small class="py">${W[j][1]}</small>`}</button>`).join('')}<div id="nx"></div></div>`;
+m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.j===i)x.classList.add('ok')});
+if(j===i)score++;else{b.classList.add('no');wrong.push({i,pick:toMeaning?W[j][2]:`${W[j][0]} (${W[j][1]})`})}
+say(w);$('#nx').innerHTML='<button class="main">Next ▶</button>';$('#nx button').onclick=()=>{q++;ask()}})}
+function finish(){m.innerHTML=`<div class="card"><h2>🎉 Quiz finished!</h2><p>Type your name to see your score.</p><input id="nm" placeholder="Your name" maxlength="40"><button class="main" id="go">Show my score</button></div>`;
+const go=()=>{const n=$('#nm').value.trim();if(!n){$('#nm').placeholder='Please type your name';return}result(n)};$('#go').onclick=go;$('#nm').onkeydown=ev=>{if(ev.key==='Enter')go()}}
+function result(name){const pc=Math.round(score/W.length*100);
+m.innerHTML=`<div class="card"><div class="big">${pc>=90?'🏆':pc>=70?'🌟':'💪'}</div><h2 id="who"></h2><h1>${score} / ${W.length} (${pc}%)</h1><p>${pc>=90?'Excellent!':pc>=70?'Well done!':'Good try. Practise the words below.'}</p><small>${new Date().toLocaleDateString('en-GB')}</small></div>
+<div class="card"><h3>Quiz mistakes</h3>${wrong.length?`<table><tr><th>Word</th><th>Correct meaning</th><th>You chose</th></tr>${wrong.map(x=>`<tr><td>${W[x.i][0]}<br><span style="color:#c0392b">${W[x.i][1]}</span></td><td>${W[x.i][2]}</td><td>${x.pick}</td></tr>`).join('')}</table>`:'No mistakes! 🎉'}</div>
+<button onclick="print()">🖨️ Print / save PDF</button><button id="ag">Try quiz again</button>`;
+$('#who').textContent=name+"'s score";$('#ag').onclick=quiz;scrollTo(0,0)}
+ask();scrollTo(0,0)}
+quiz();
+</script></body></html>
