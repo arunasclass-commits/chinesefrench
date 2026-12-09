@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chinese Character Stories: Write 3 Times, Unlock the Quiz</title>
+<meta name="claude:search" content="A Chinese character practice app for beginner vocabulary. Each word has a short memory story, and you write every character three times with stroke guides. After all words are written three times, a quiz unlocks where you pick the English meaning for a pinyin. Looks like a colourful flashcard and writing-practice game.">
+<style>
+:root{--bg:#fffaf0;--card:#fff;--ink:#2b2b2b;--mut:#777;--pri:#e4572e;--ok:#2e9e5b;--bad:#d33;--line:#eadfca}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1a17;--card:#26241f;--ink:#f2eee4;--mut:#aaa;--line:#3a372f}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45}
+.w{max-width:760px;margin:auto;padding:14px}
+h1{font-size:22px;margin:6px 0}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button.p{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ok);width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.wc{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.wc.done{border-color:var(--ok)}.wc .h{font-size:32px}.wc small{display:block;color:var(--mut)}
+.dots{letter-spacing:3px;color:var(--ok)}
+.story{background:var(--card);border-left:6px solid var(--pri);padding:10px 14px;border-radius:8px;margin:10px 0}
+.boxes{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+.bx{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.bx.ok{border-color:var(--ok)}
+.pad{position:relative;width:180px;height:180px;background:repeating-linear-gradient(0deg,transparent 0 89px,var(--line) 89px 90px),repeating-linear-gradient(90deg,transparent 0 89px,var(--line) 89px 90px);touch-action:none}
+.pad canvas,.pad svg{position:absolute;inset:0}
+.pad .g{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:130px;color:rgba(128,128,128,.22);pointer-events:none}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px}
+.opt.right{background:#c9f0d6;border-color:var(--ok);color:#111}.opt.wrong{background:#f8cdcd;border-color:var(--bad);color:#111}
+.big{font-size:34px;text-align:center;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hide{display:none}
+</style></head><body><div class="w" id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+<script>
+const WORDS=[
+["快乐","kuàilè","Happy","快 = a heart that races fast with joy; 乐 = music and fun. Fast-beating heart + music = happy!"],
+["打开","dǎkāi","To open","打 has a hand (扌) that hits or does things; 开 shows two hands lifting a bar from a gate. Hand + lifting the gate = open it!"],
+["长","cháng","Long","Picture a person with very long hair blowing in the wind. Long hair = 长."],
+["鱼","yú","Fish","Top is the fish head, middle is the body, and the four dots at the bottom are the tail. A fish swimming!"],
+["肉","ròu","Meat","A slab of meat with the fat lines inside. Look for the little lines in the middle."],
+["过","guò","To spend (time); to pass","辶 is a foot on the road, 寸 is a measure. Walking along the road, time passes by."],
+["地","de","Adverbial particle (-ly)","土 is earth, 也 is also. 地 means ground, but 地 also joins a describing word to its action, like 'happily' + do."],
+["生日","shēngrì","Birthday","生 = a sprout growing from the ground; 日 = the sun/day. The day you sprouted into the world!"],
+["忘","wàng","To forget","亡 means lost, and 心 is the heart. When something is lost from your heart, you forget it."],
+["画","huà","To draw; painting","A picture frame with lines drawn inside, like a field with borders. You draw lines to make a picture."],
+["画笔","huàbǐ","Paintbrush; coloured pen","画 = draw; 笔 has bamboo (⺮) on top because old brushes had bamboo handles. Draw + bamboo brush = paintbrush."],
+["蛋糕","dàngāo","Cake","蛋 is an egg (cakes use eggs) and 糕 has rice (米) inside. Egg + rice flour = cake!"],
+["姐姐","jiějie","Older sister","女 means girl. 且 is a stack of layers. A girl who is a layer above you = big sister."],
+["弟弟","dìdi","Younger brother","弟 looks like a string wrapped in order, step by step. The next one in line is the younger brother."],
+["礼物","lǐwù","Gift","礼 has the sign radical (礻) for respect; 物 has an ox (牛) for things of value. A respectful, valuable thing = gift."],
+["喜欢","xǐhuan","To like","喜 has a drum and a mouth: music makes people happy. 欢 has 又 and 欠, a yawning-happy person. Joyful sounds = like!"],
+["黑色","hēisè","Black","黑 has fire (灬) at the bottom blackening a window above with smoke. 色 means colour. Smoky colour = black."],
+["白色","báisè","White","白 is the sun (日) with a ray on top, shining bright and pale. 色 means colour. Bright colour = white."],
+["猫","māo","Cat","犭 is an animal. 苗 means sprout. A small animal that creeps like a sprout in the grass = cat."],
+["狗","gǒu","Dog","犭 is an animal and 句 is a sentence. A dog is the animal who listens to your commands."],
+["家","jiā","Home; family","宀 is a roof and 豕 is a pig. Long ago a pig lived under the roof with people. Roof + pig = home."],
+["电影","diànyǐng","Movie","电 is lightning and electricity; 影 has a sun (日), a capital (京) and 彡 for shadows. Electric light makes shadows move = movie!"],
+["回家","huí jiā","To go home","回 is a loop that returns to where it started; 家 is home. Return + home = go home."],
+["睡觉","shuìjiào","To sleep","睡 has an eye (目) that droops down; 觉 means to feel. Closing your eyes to feel rest = sleep."],
+["上学","shàngxué","To go to school","上 means up or go to; 学 has a child (子) under a roof learning. Go to where the child learns."],
+["明天","míngtiān","Tomorrow","明 is the sun (日) next to the moon (月), bright. 天 is sky or day. The next bright day = tomorrow."],
+["舒服","shūfu","Comfortable","舒 has 舍 (a house) and 予 (give). 服 has the moon-flesh (月) and a hand pressing. A house that gives rest and soft clothes = comfortable."]
+];
+const NEED=3;let S={};try{S=JSON.parse(localStorage.getItem("cs3")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("cs3",JSON.stringify(S))}catch(e){}}
+const A=document.getElementById("app");
+const cnt=w=>S[w]||0;
+const doneAll=()=>WORDS.every(w=>cnt(w[0])>=NEED);
+function home(){
+ const d=WORDS.filter(w=>cnt(w[0])>=NEED).length,left=WORDS.length-d;
+ A.innerHTML=`<h1>✍️ Chinese Character Stories</h1><div>Write each word <b>3 times</b>. When all words are done, the quiz unlocks.</div>
+ <div class="bar"><i style="width:${d/WORDS.length*100}%"></i></div><div>${d} of ${WORDS.length} words finished</div>
+ <div class="row" style="margin:10px 0"><button class="p" id="qb" ${left?"disabled":""}>${left?"🔒 Quiz locked ("+left+" words to go)":"🔓 Start the quiz"}</button></div>
+ <div class="grid">${WORDS.map((w,i)=>`<div class="wc ${cnt(w[0])>=NEED?"done":""}"><div class="h">${w[0]}</div><small>${w[1]}</small><small>${w[2]}</small><div class="dots">${"●".repeat(Math.min(cnt(w[0]),NEED))}${"○".repeat(Math.max(0,NEED-cnt(w[0])))}</div><button data-i="${i}" style="margin-top:6px">Write</button></div>`).join("")}</div>
+ <div class="row"><button id="rs">Reset progress</button></div>`;
+ A.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>practice(+b.dataset.i));
+ document.getElementById("qb").onclick=()=>quiz();
+ document.getElementById("rs").onclick=()=>{if(document.getElementById("rs").dataset.s){S={};save();home()}else{document.getElementById("rs").dataset.s=1;document.getElementById("rs").textContent="Tap again to confirm reset"}};
+}
+function pad(ch,onDone,holder){
+ const box=document.createElement("div");box.className="bx";
+ box.innerHTML=`<div class="pad"><div class="g"></div></div><div class="row" style="justify-content:center;margin-top:6px"><button class="a">▶ Show strokes</button><button class="c hide">Clear</button><button class="d hide">Done ✓</button></div><div class="m" style="color:var(--mut);font-size:14px"></div>`;
+ holder.appendChild(box);
+ const p=box.querySelector(".pad"),m=box.querySelector(".m"),a=box.querySelector(".a");
+ let hw=null,fell=false;
+ function fallback(){
+  fell=true;p.innerHTML="";const g=document.createElement("div");g.className="g";g.textContent=ch;p.appendChild(g);
+  const cv=document.createElement("canvas");cv.width=360;cv.height=360;cv.style.width="180px";cv.style.height="180px";p.appendChild(cv);
+  const x=cv.getContext("2d");x.lineWidth=10;x.lineCap="round";x.strokeStyle="#e4572e";let dr=false,used=false;
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*2,(e.clientY-r.top)*2]};
+  cv.onpointerdown=e=>{dr=true;used=true;const[a,b]=pos(e);x.beginPath();x.moveTo(a,b);cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(!dr)return;const[a,b]=pos(e);x.lineTo(a,b);x.stroke()};
+  cv.onpointerup=()=>dr=false;
+  a.classList.add("hide");box.querySelector(".c").classList.remove("hide");box.querySelector(".d").classList.remove("hide");
+  box.querySelector(".c").onclick=()=>{x.clearRect(0,0,360,360);used=false};
+  box.querySelector(".d").onclick=()=>{if(!used){m.textContent="Trace the character first.";return}box.classList.add("ok");box.querySelectorAll("button").forEach(b=>b.disabled=true);m.textContent="✓ Done";onDone()};
+  m.textContent="Trace over the faint character with your finger or mouse.";
+ }
+ function start(){
+  if(typeof HanziWriter==="undefined"){fallback();return}
+  p.innerHTML="";
+  try{
+   hw=HanziWriter.create(p,ch,{width:180,height:180,padding:8,showOutline:true,strokeColor:"#e4572e",outlineColor:"#ddd",highlightColor:"#2e9e5b",drawingWidth:14,showCharacter:false,
+    onLoadCharDataError:()=>{if(!fell)fallback()}});
+   hw.quiz({onComplete:()=>{box.classList.add("ok");m.textContent="✓ Written!";a.disabled=true;onDone()}});
+   m.textContent="Draw each stroke in order.";
+   a.onclick=()=>{hw.cancelQuiz();hw.animateCharacter({onComplete:()=>{hw.hideCharacter();hw.quiz({onComplete:()=>{box.classList.add("ok");m.textContent="✓ Written!";a.disabled=true;onDone()}})}})};
+  }catch(e){fallback()}
+ }
+ start();
+}
+function practice(i){
+ const w=WORDS[i],chars=[...w[0]];
+ function round(){
+  const c=cnt(w[0]);
+  if(c>=NEED){A.innerHTML=`<h1>🎉 ${w[0]} finished!</h1><div class="big">${w[0]}<br><small>${w[1]} — ${w[2]}</small></div><div class="row"><button class="p" id="n">${i<WORDS.length-1?"Next word":"Back"}</button><button id="b">All words</button></div>`;
+   document.getElementById("n").onclick=()=>i<WORDS.length-1?practice(i+1):home();document.getElementById("b").onclick=home;return}
+  A.innerHTML=`<button id="b">← All words</button><div class="big">${w[0]}</div><div style="text-align:center"><b>${w[1]}</b> — ${w[2]}</div>
+  <div class="story">📖 <b>Story:</b> ${w[3]}</div><div><b>Time ${c+1} of ${NEED}</b> <span class="dots">${"●".repeat(c)}${"○".repeat(NEED-c)}</span></div>
+  <div class="boxes" id="bs"></div><div class="row"><button class="p" id="nx" disabled>Finish this time ✓</button></div>`;
+  document.getElementById("b").onclick=home;
+  let k=0;const nx=document.getElementById("nx");
+  chars.forEach(ch=>pad(ch,()=>{k++;if(k===chars.length)nx.disabled=false},document.getElementById("bs")));
+  nx.onclick=()=>{S[w[0]]=c+1;save();round()};
+ }
+ round();
+}
+function quiz(){
+ if(!doneAll()){home();return}
+ const Q=[...WORDS].sort(()=>Math.random()-.5);let n=0,sc=0,miss=[];
+ function show(){
+  if(n>=Q.length){A.innerHTML=`<h1>Quiz finished!</h1><div class="big">${sc} / ${Q.length}</div>${miss.length?`<div><b>Review:</b></div>${miss.map(w=>`<div class="story">${w[0]} (${w[1]}) = ${w[2]}</div>`).join("")}`:"<div>🌟 Perfect score!</div>"}<div class="row"><button class="p" id="r">Try again</button><button id="h">Home</button></div>`;
+   document.getElementById("r").onclick=quiz;document.getElementById("h").onclick=home;return}
+  const w=Q[n];const o=[w,...WORDS.filter(x=>x!==w).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+  A.innerHTML=`<div>Question ${n+1} of ${Q.length} · Score ${sc}</div><div class="bar"><i style="width:${n/Q.length*100}%"></i></div>
+  <div style="text-align:center">What does this mean?</div><div class="big" style="font-size:42px">${w[1]}</div>
+  ${o.map((x,j)=>`<button class="opt" data-j="${j}">${x[2]}</button>`).join("")}<div id="f"></div>`;
+  A.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+   const ok=o[+b.dataset.j]===w;A.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(o[j]===w)x.classList.add("right")});
+   if(ok)sc++;else{b.classList.add("wrong");miss.push(w)}
+   document.getElementById("f").innerHTML=`<div class="story">${w[0]} — ${w[1]} — ${w[2]}</div><button class="p" id="nq">${n+1<Q.length?"Next":"See score"}</button>`;
+   document.getElementById("nq").onclick=()=>{n++;show()}});
+ }
+ show();
+}
+home();
+</script></body></html>
