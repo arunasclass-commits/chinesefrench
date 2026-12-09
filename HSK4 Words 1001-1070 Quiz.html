@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HSK4 Words 1001-1070 Quiz</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,"Noto Sans SC",sans-serif;margin:0;background:#faf7f2;color:#222}
+main{max-width:640px;margin:auto;padding:14px}h1{color:#8b1e1e;margin:6px 0}
+button,select,input{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #bbb;background:#fff;cursor:pointer;color:inherit}
+.card{background:#fff;border:1px solid #e3ddd2;border-radius:14px;padding:16px;margin:12px 0}
+.mode{display:block;width:100%;text-align:left;margin:6px 0;font-size:17px}.main{background:#ffd66b;border-color:#e0a800}
+.big{font-size:56px;text-align:center}.py{color:#b03030;font-size:24px;text-align:center}.q{font-size:20px;text-align:center;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;font-size:19px}.ok{background:#c9f0c9!important;opacity:1!important}.no{background:#f8c9c9!important}
+input[type=text]{width:100%;font-size:26px;text-align:center;cursor:text}table{width:100%;border-collapse:collapse;font-size:15px}td,th{border:1px solid #ddd;padding:6px;text-align:left}th{background:#fff1cc}
+.bar{height:8px;background:#eee;border-radius:5px}.bar i{display:block;height:8px;background:#8b1e1e;border-radius:5px}.c{text-align:center}small{color:#666}
+@media print{button{display:none}}
+</style></head><body><main id="m"></main>
+<script>
+const RAW=[[1001, "啊", "ā", "ah, oh (interjection)"], [1002, "爱情", "àiqíng", "love (romantic)"], [1003, "爱心", "àixīn", "love, compassion, kindness"], [1004, "安检", "ānjiǎn", "to do a security check"], [1005, "安排", "ānpái", "to arrange; arrangement"], [1006, "按", "àn", "to press; (prep.) according to"], [1007, "按时", "ànshí", "on time"], [1008, "按照", "ànzhào", "according to"], [1009, "白酒", "báijiǔ", "baijiu (Chinese white spirit/liquor)"], [1010, "办公", "bàngōng", "to work (in an office), to handle official business"], [1011, "办理", "bànlǐ", "to handle, to deal with, to go through (procedures)"], [1012, "办事", "bànshì", "to handle affairs, to get things done"], [1013, "棒", "bàng", "great, excellent; (noun) stick, club"], [1014, "保护", "bǎohù", "to protect"], [1015, "保证", "bǎozhèng", "to guarantee, to ensure; guarantee"], [1016, "报考", "bàokǎo", "to apply for an exam"], [1017, "报名", "bàomíng", "to sign up, to register"], [1018, "抱", "bào", "to hold in one's arms, to hug"], [1019, "抱歉", "bàoqiàn", "sorry, regretful"], [1020, "背", "bēi", "to carry on one's back"], [1021, "背包", "bēibāo", "backpack"], [1022, "北部", "běibù", "northern part, the north"], [1023, "倍", "bèi", "(measure) times, -fold"], [1024, "本科", "běnkē", "undergraduate (course)"], [1025, "本来", "běnlái", "original; (adv.) originally, at first"], [1026, "笨", "bèn", "stupid, clumsy"], [1027, "鼻子", "bízi", "nose"], [1028, "笔试", "bǐshì", "written examination; to take a written exam"], [1029, "毕业", "bìyè", "to graduate"], [1030, "毕业生", "bìyèshēng", "graduate"], [1031, "便于", "biànyú", "to be easy to, to facilitate"], [1032, "标准", "biāozhǔn", "standard; (adj.) standard"], [1033, "表", "biǎo", "form, table; watch, meter; (verb) to express"], [1034, "表格", "biǎogé", "form, table"], [1035, "表示", "biǎoshì", "to express, to show, to indicate"], [1036, "表现", "biǎoxiàn", "to show, to display; performance"], [1037, "表扬", "biǎoyáng", "to praise"], [1038, "饼干", "bǐnggān", "biscuit, cracker"], [1039, "并", "bìng", "to combine; (adv.) not at all (before negatives); (conj.) and, moreover"], [1040, "并且", "bìngqiě", "and, moreover"], [1041, "播放", "bōfàng", "to broadcast, to play (audio/video)"], [1042, "博士", "bóshì", "doctor (PhD)"], [1043, "不必", "búbì", "need not"], [1044, "不便", "búbiàn", "inconvenient; to be inconvenient"], [1045, "不得不", "bùdébù", "to have to, to have no choice but to"], [1046, "不断", "búduàn", "to continue without stopping; continuously"], [1047, "不够", "búgòu", "to be not enough; (adv.) not enough, insufficiently"], [1048, "不管", "bùguǎn", "no matter (what, how, etc.)"], [1049, "不光", "bùguāng", "not only"], [1050, "不过", "búguò", "but, however; (adv.) only, merely"], [1051, "不仅", "bùjǐn", "not only"], [1052, "不论", "búlùn", "no matter (what, how, etc.)"], [1053, "不满", "bùmǎn", "dissatisfied, discontented"], [1054, "不如", "bùrú", "to be not as good as, to be inferior to"], [1055, "步", "bù", "step, pace"], [1056, "部", "bù", "part, section; (measure for films, books, phones, etc.)"], [1057, "部分", "bùfen", "part, section"], [1058, "部门", "bùmén", "department"], [1059, "擦", "cā", "to wipe, to rub"], [1060, "猜", "cāi", "to guess"], [1061, "材料", "cáiliào", "material(s)"], [1062, "参观", "cānguān", "to visit (a place), to tour"], [1063, "参赛", "cānsài", "to take part in a competition"], [1064, "餐厅", "cāntīng", "dining room, restaurant"], [1065, "操场", "cāochǎng", "sports ground, playground"], [1066, "厕所", "cèsuǒ", "toilet, lavatory"], [1067, "茶叶", "cháyè", "tea leaves"], [1068, "查看", "chákàn", "to look over, to check"], [1069, "查找", "cházhǎo", "to look for, to search"], [1070, "差点儿", "chàdiǎnr", "not up to standard; (adv.) almost, nearly"]];
+// clean meaning: first sense, remove part-of-speech tags and brackets
+const clean=e=>{let s=e.split(';')[0].replace(/\((?:adj|adv|v|n|prep|conj|pron|m|part|interj|noun|verb|measure|particle)\.?\)\s*/g,'').replace(/\s*\([^)]*\)/g,'').trim();return s||e.split(';')[0]};
+const W=RAW.map(([n,h,p,e])=>({n,h,p,e:clean(e),full:e}));
+const MODES=[
+ {id:'p2e',t:'1. Pinyin → English meaning',d:'See pinyin, choose the English meaning'},
+ {id:'e2h',t:'2. English → Type Mandarin',d:'Read the English, type the Chinese word (use your Chinese keyboard)'},
+ {id:'h2e',t:'3. Mandarin → English meaning',d:'See the Chinese word and pinyin, choose the meaning'},
+ {id:'p2h',t:'4. Pinyin → Mandarin word',d:'See pinyin, choose the correct Chinese word'},
+ {id:'mix',t:'5. Mixed (all four types)',d:'Each word is asked once, with a random question type'}];
+const m=document.getElementById('m'),$=s=>document.querySelector(s);
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.8;speechSynthesis.speak(u)}catch(e){}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let hist=[];try{hist=JSON.parse(localStorage.hsk70)||[]}catch(e){}
+const saveH=()=>{try{localStorage.hsk70=JSON.stringify(hist.slice(-50))}catch(e){}};
+let setSel='all';
+function home(){
+ const pool=setSel==='all'?W:W.slice(setSel*10,setSel*10+10);
+ m.innerHTML=`<h1>🇨🇳 HSK 4 Words 1001–1070</h1><p>Choose a word set and a question type.</p>
+ <div class="card"><b>Words:</b> <select id="ss"><option value="all">All 70 words (1001–1070)</option>${[0,1,2,3,4,5,6].map(i=>`<option value="${i}">Set ${i+1}: ${1001+i*10}–${1010+i*10}</option>`).join('')}</select> <small>${pool.length} questions</small></div>
+ ${MODES.map(x=>`<button class="mode" data-m="${x.id}"><b>${x.t}</b><br><small>${x.d}</small></button>`).join('')}
+ <div class="card"><b>Score board</b>${hist.length?`<table><tr><th>Name</th><th>Type</th><th>Score</th><th>Date</th></tr>${hist.slice().reverse().slice(0,12).map(h=>`<tr><td>${esc(h.name)}</td><td>${h.mode}</td><td>${h.score}/${h.total} (${h.pc}%)</td><td>${h.date}</td></tr>`).join('')}</table>`:'<br><small>No scores yet.</small>'}</div>`;
+ $('#ss').value=setSel;$('#ss').onchange=e=>{setSel=e.target.value==='all'?'all':+e.target.value;home()};
+ m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(b.dataset.m,pool))}
+function start(mode,pool){
+ const mt=MODES.find(x=>x.id===mode).t.replace(/^\d\.\s/,'');
+ const types=['p2e','e2h','h2e','p2h'];
+ const order=shuf(pool).map(w=>({w,t:mode==='mix'?types[Math.floor(Math.random()*4)]:mode}));
+ let q=0,score=0,wrong=[];
+ const per={p2e:[0,0],e2h:[0,0],h2e:[0,0],p2h:[0,0]};
+ const tn={p2e:'Pinyin → English',e2h:'English → Type Mandarin',h2e:'Mandarin → English',p2h:'Pinyin → Mandarin'};
+ function opts(w,key){const seen=new Set([key(w)]),out=[w];for(const x of shuf(W)){if(out.length>=4)break;const k=key(x);if(!seen.has(k)){seen.add(k);out.push(x)}}return shuf(out)}
+ function ask(){
+  if(q>=order.length)return finish();
+  const {w,t}=order[q];let body='';
+  if(t==='p2e')body=`<div class="py" style="font-size:40px">${w.p}</div><div class="q">What does it mean in English?</div>`+opts(w,x=>x.e).map(o=>`<button class="opt" data-v="${esc(o.e)}">${esc(o.e)}</button>`).join('');
+  if(t==='h2e')body=`<div class="big">${w.h}</div><div class="py">${w.p}</div><div class="q">What does it mean in English?</div>`+opts(w,x=>x.e).map(o=>`<button class="opt" data-v="${esc(o.e)}">${esc(o.e)}</button>`).join('');
+  if(t==='p2h')body=`<div class="py" style="font-size:40px">${w.p}</div><div class="q">Choose the Chinese word.</div>`+opts(w,x=>x.h).map(o=>`<button class="opt" data-v="${o.h}" style="font-size:28px">${o.h}</button>`).join('');
+  if(t==='e2h')body=`<div class="big" style="font-size:34px">${esc(w.e)}</div><div class="q">Type this word in Chinese characters.</div><input type="text" id="ans" lang="zh" autocomplete="off" autocapitalize="off" placeholder="Type with your Chinese keyboard"><p class="c"><button class="main" id="ck">Check</button></p>`;
+  m.innerHTML=`<div class="card"><div class="bar"><i style="width:${q/order.length*100}%"></i></div><p><b>Question ${q+1} / ${order.length}</b> · <small>${tn[t]}</small></p>${body}<div id="fb"></div></div>`;
+  const done=(ok,given)=>{per[t][1]++;if(ok){score++;per[t][0]++}else wrong.push({w,t,given});
+   $('#fb').innerHTML=`<p class="c">${ok?'✅ Correct!':'❌ Not correct.'}</p><div class="c"><span style="font-size:34px">${w.h}</span> <span class="py">${w.p}</span><br>${esc(w.e)}</div><p class="c"><button id="au">🔊</button> <button class="main" id="nx">${q+1===order.length?'Finish':'Next ▶'}</button></p>`;
+   $('#au').onclick=()=>say(w.h);$('#nx').onclick=()=>{q++;ask()};$('#nx').focus()};
+  if(t==='e2h'){const go=()=>{const v=$('#ans').value.replace(/[\s　.,，。！!？?]/g,'');if(!v)return;
+    $('#ck').disabled=true;$('#ans').disabled=true;
+    const ok=W.some(x=>x.e===w.e&&x.h===v);$('#ans').className=ok?'ok':'no';done(ok,v)};
+   $('#ck').onclick=go;$('#ans').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)go()};$('#ans').focus()}
+  else m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+   const key=t==='p2h'?w.h:w.e;const ok=b.dataset.v===key;
+   m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===key)x.classList.add('ok')});if(!ok)b.classList.add('no');done(ok,b.dataset.v)})}
+ function finish(){m.innerHTML=`<div class="card"><h2>🎉 Finished!</h2><p>${score} out of ${order.length} correct. Type your name to see your score.</p><input type="text" id="nm" maxlength="40" placeholder="Your name"><p class="c"><button class="main" id="go">Show my score</button></p></div>`;
+  const go=()=>{const n=$('#nm').value.trim();if(!n){$('#nm').placeholder='Please type your name';return}result(n)};$('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()}}
+ function result(name){const pc=Math.round(score/order.length*100),date=new Date().toLocaleDateString('en-GB');
+  hist.push({name,mode:mt,score,total:order.length,pc,date});saveH();
+  m.innerHTML=`<div class="card c"><div class="big">${pc>=90?'🏆':pc>=70?'🌟':'💪'}</div><h2 id="who"></h2><h1>${score} / ${order.length} (${pc}%)</h1><p>${esc(mt)} · ${date}</p><p>${pc>=90?'Excellent!':pc>=70?'Well done!':'Good try. Practise the words below.'}</p></div>
+  <div class="card"><b>Score by question type</b><table><tr><th>Type</th><th>Score</th></tr>${Object.keys(per).filter(k=>per[k][1]).map(k=>`<tr><td>${tn[k]}</td><td>${per[k][0]} / ${per[k][1]}</td></tr>`).join('')}</table></div>
+  <div class="card"><b>Review of mistakes</b>${wrong.length?`<table><tr><th>Word</th><th>Pinyin</th><th>Meaning</th><th>Your answer</th></tr>${wrong.map(x=>`<tr><td style="font-size:22px">${x.w.h}</td><td>${x.w.p}</td><td>${esc(x.w.e)}<br><small>${esc(x.w.full)}</small></td><td>${esc(x.given||'')}<br><small>${tn[x.t]}</small></td></tr>`).join('')}</table>`:'<p>No mistakes! 🎉</p>'}</div>
+  <p class="c"><button onclick="print()">🖨️ Print / save PDF</button> ${wrong.length?'<button id="rt">🔁 Retry mistakes</button>':''} <button class="main" id="hm">🏠 Home</button></p>`;
+  $('#who').textContent=name+"'s score";$('#hm').onclick=home;
+  if(wrong.length)$('#rt').onclick=()=>start(mode==='mix'?'mix':mode,wrong.map(x=>x.w).filter((v,i,a)=>a.indexOf(v)===i));scrollTo(0,0)}
+ ask()}
+home();
+</script></body></html>
