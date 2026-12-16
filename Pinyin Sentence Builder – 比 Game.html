@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinyin Sentence Builder – 比 (than) Game</title>
+<meta name="claude:search" content="A Mandarin practice game for young learners. Fifty jumbled pinyin sentences using 比 (bǐ, 'than'), such as 'I am taller than him'. Tap the small pinyin tiles in the right order, see the English meaning, get a score card with a review of mistakes, and try again. Colourful, friendly, kid-style quiz or word-order puzzle.">
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b2a33;--mute:#6f6b7a;--pri:#ff6b6b;--pri2:#ffb347;--ok:#2fb36d;--bad:#e5484d;--tile:#e9f2ff;--tileb:#9cc3ff;--line:#f0e3cc}
+@media (prefers-color-scheme:dark){:root{--bg:#1e1c26;--card:#2a2833;--ink:#f4f1fa;--mute:#b4afc2;--tile:#26405f;--tileb:#4a7bb5;--line:#3d3a4a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.08);margin-top:12px}
+.btn{border:0;border-radius:14px;padding:12px 20px;font-size:16px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--pri),var(--pri2))}
+.btn.alt{background:var(--tileb);color:#10243d}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:6px 0}
+.mean{font-size:17px;font-weight:600;margin:10px 0 4px}
+.hint{font-size:13px;color:var(--mute)}
+.answer,.pool{min-height:54px;border:2px dashed var(--tileb);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pool{border-style:solid;border-color:var(--line);background:rgba(0,0,0,.02)}
+.tile{font-size:13px;padding:8px 11px;border-radius:10px;background:var(--tile);border:2px solid var(--tileb);color:var(--ink);cursor:pointer;font-family:inherit}
+.tile:active{transform:scale(.95)}
+.tile.zh{font-size:15px}
+.fb{margin-top:12px;padding:12px;border-radius:12px;font-size:15px}
+.fb.ok{background:rgba(47,179,109,.15);border:2px solid var(--ok)}
+.fb.no{background:rgba(229,72,77,.12);border:2px solid var(--bad)}
+.small{font-size:13px;color:var(--mute)}
+.big{font-size:56px;font-weight:800;text-align:center;margin:6px 0}
+.center{text-align:center}
+.err{border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}
+.err b{font-size:13px}
+.stars{font-size:34px;text-align:center}
+label.sw{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center;cursor:pointer}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🐼 Pinyin Sentence Builder</h1>
+  <div class="small">Pattern: A 比 B + word = A is more … than B</div>
+
+  <div id="start" class="card center">
+    <div style="font-size:48px">🧩</div>
+    <h2 style="margin:6px 0">Put the pinyin in the right order!</h2>
+    <p>50 sentences. Read the English meaning, then tap the pinyin tiles in order.<br>Example: <b>wǒ · bǐ · tā · gāo</b> = I am taller than him.</p>
+    <button class="btn" id="goBtn">Start ▶</button>
+  </div>
+
+  <div id="game" class="card hidden">
+    <div class="meta"><span id="qno"></span><span id="sc"></span></div>
+    <div class="bar"><i id="pb"></i></div>
+    <div class="mean" id="mean"></div>
+    <div class="hint">Tap tiles below to build the sentence. Tap a tile in the top box to take it back.</div>
+    <div class="answer" id="ans"></div>
+    <div class="pool" id="pool"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="chk" disabled>Check ✔</button>
+      <button class="btn alt" id="clr">Clear</button>
+      <button class="btn alt hidden" id="nxt">Next ▶</button>
+      <label class="sw"><input type="checkbox" id="showZh"> Show Chinese</label>
+    </div>
+    <div id="fb"></div>
+  </div>
+
+  <div id="result" class="card hidden"></div>
+</div>
+
+<script>
+// zh | pinyin | English | optional alternate pinyin order   ("/" separates word tiles)
+const RAW = `
+我/比/他/高|wǒ/bǐ/tā/gāo|I am taller than him.
+她/比/我/矮|tā/bǐ/wǒ/ǎi|She is shorter than me.
+哥哥/比/我/大/三岁|gēge/bǐ/wǒ/dà/sān suì|My older brother is three years older than me.
+妹妹/比/我/小/两岁|mèimei/bǐ/wǒ/xiǎo/liǎng suì|My younger sister is two years younger than me.
+今天/比/昨天/冷|jīntiān/bǐ/zuótiān/lěng|Today is colder than yesterday.
+这个/比/那个/贵|zhège/bǐ/nàge/guì|This one is more expensive than that one.
+苹果/比/香蕉/便宜|píngguǒ/bǐ/xiāngjiāo/piányi|Apples are cheaper than bananas.
+飞机/比/火车/快|fēijī/bǐ/huǒchē/kuài|A plane is faster than a train.
+大象/比/老虎/重|dàxiàng/bǐ/lǎohǔ/zhòng|An elephant is heavier than a tiger.
+我的书包/比/你的/重|wǒ de shūbāo/bǐ/nǐ de/zhòng|My schoolbag is heavier than yours.
+他/跑得/比/我/快|tā/pǎo de/bǐ/wǒ/kuài|He runs faster than me.|tā/bǐ/wǒ/pǎo de/kuài
+她/唱得/比/我/好|tā/chàng de/bǐ/wǒ/hǎo|She sings better than me.|tā/bǐ/wǒ/chàng de/hǎo
+夏天/比/冬天/热|xiàtiān/bǐ/dōngtiān/rè|Summer is hotter than winter.
+北京/比/上海/冷|Běijīng/bǐ/Shànghǎi/lěng|Beijing is colder than Shanghai.
+这本书/比/那本书/有意思|zhè běn shū/bǐ/nà běn shū/yǒuyìsi|This book is more interesting than that book.
+我/比/他/高/一点儿|wǒ/bǐ/tā/gāo/yìdiǎnr|I am a little taller than him.
+弟弟/比/我/矮/多了|dìdi/bǐ/wǒ/ǎi/duō le|My younger brother is much shorter than me.
+今天/比/昨天/热/多了|jīntiān/bǐ/zuótiān/rè/duō le|Today is much hotter than yesterday.
+这条裙子/比/那条/漂亮|zhè tiáo qúnzi/bǐ/nà tiáo/piàoliang|This skirt is prettier than that one.
+汉语/比/英语/难|Hànyǔ/bǐ/Yīngyǔ/nán|Chinese is harder than English.
+这道题/比/那道题/容易|zhè dào tí/bǐ/nà dào tí/róngyì|This question is easier than that one.
+姐姐/比/我/聪明|jiějie/bǐ/wǒ/cōngming|My older sister is smarter than me.
+他/比/我/忙|tā/bǐ/wǒ/máng|He is busier than me.
+我家/比/他家/近|wǒ jiā/bǐ/tā jiā/jìn|My home is closer than his home.
+红色/比/蓝色/好看|hóngsè/bǐ/lánsè/hǎokàn|Red looks nicer than blue.
+小狗/比/小猫/大|xiǎo gǒu/bǐ/xiǎo māo/dà|The puppy is bigger than the kitten.
+长江/比/黄河/长|Chángjiāng/bǐ/Huánghé/cháng|The Yangtze River is longer than the Yellow River.
+他/比/我/早/到|tā/bǐ/wǒ/zǎo/dào|He arrived earlier than me.
+妈妈/比/爸爸/起得/早|māma/bǐ/bàba/qǐ de/zǎo|Mom gets up earlier than Dad.
+我/比/他/吃得/多|wǒ/bǐ/tā/chī de/duō|I eat more than him.|wǒ/chī de/bǐ/tā/duō
+今天/没有/昨天/冷|jīntiān/méiyǒu/zuótiān/lěng|Today is not as cold as yesterday.
+我/没有/他/高|wǒ/méiyǒu/tā/gāo|I am not as tall as him.
+这个/没有/那个/贵|zhège/méiyǒu/nàge/guì|This one is not as expensive as that one.
+火车/没有/飞机/快|huǒchē/méiyǒu/fēijī/kuài|A train is not as fast as a plane.
+我/跟/他/一样/高|wǒ/gēn/tā/yíyàng/gāo|I am as tall as him.
+这两个苹果/一样/大|zhè liǎng ge píngguǒ/yíyàng/dà|These two apples are the same size.
+她/跟/我/一样/喜欢/画画儿|tā/gēn/wǒ/yíyàng/xǐhuan/huà huàr|She likes drawing, just like me.
+我/比/你/大/一岁|wǒ/bǐ/nǐ/dà/yí suì|I am one year older than you.
+他/比/我/多/一个/苹果|tā/bǐ/wǒ/duō/yí ge/píngguǒ|He has one more apple than me.
+我/比/他/少/两本书|wǒ/bǐ/tā/shǎo/liǎng běn shū|I have two fewer books than him.
+大海/比/河/深|dàhǎi/bǐ/hé/shēn|The sea is deeper than a river.
+西瓜/比/苹果/大|xīguā/bǐ/píngguǒ/dà|A watermelon is bigger than an apple.
+他/写汉字/写得/比/我/好|tā/xiě Hànzì/xiě de/bǐ/wǒ/hǎo|He writes Chinese characters better than me.
+今天的作业/比/昨天的/多|jīntiān de zuòyè/bǐ/zuótiān de/duō|Today's homework is more than yesterday's.
+我的/汉语/比/去年/好/多了|wǒ de/Hànyǔ/bǐ/qùnián/hǎo/duō le|My Chinese is much better than last year.
+这家店/比/那家店/人多|zhè jiā diàn/bǐ/nà jiā diàn/rén duō|This shop has more people than that shop.
+爷爷/比/奶奶/大/两岁|yéye/bǐ/nǎinai/dà/liǎng suì|Grandpa is two years older than Grandma.
+小明/比/小红/高/五厘米|Xiǎo Míng/bǐ/Xiǎo Hóng/gāo/wǔ límǐ|Xiao Ming is five centimetres taller than Xiao Hong.
+太阳/比/月亮/亮|tàiyáng/bǐ/yuèliang/liàng|The sun is brighter than the moon.
+我/比/以前/更/喜欢/学/汉语|wǒ/bǐ/yǐqián/gèng/xǐhuan/xué/Hànyǔ|I like learning Chinese even more than before.
+`.trim().split("\n");
+
+const ALL = RAW.map((l,i)=>{
+  const p=l.split("|");
+  return {id:i, zh:p[0].split("/"), py:p[1].split("/"), en:p[2], alt:p[3]?p[3].split("/"):null};
+});
+
+const $=id=>document.getElementById(id);
+let Q=[], idx=0, score=0, placed=[], pool=[], checked=false, wrong=[], round=1;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function same(a,b){return a.length===b.length&&a.every((x,i)=>x===b[i])}
+function isRight(q,arr){return same(arr,q.py)||(q.alt&&same(arr,q.alt))}
+
+function startRound(list){
+  Q=list; idx=0; score=0; wrong=[];
+  $("start").classList.add("hidden"); $("result").classList.add("hidden"); $("game").classList.remove("hidden");
+  load();
+}
+function load(){
+  const q=Q[idx]; checked=false;
+  let t=[...q.py.keys()].map(i=>({k:i,py:q.py[i],zh:q.zh[i]}));
+  let tries=0;
+  do{t=shuffle(t);tries++}while(isRight(q,t.map(x=>x.py))&&tries<20);
+  pool=t; placed=[];
+  $("qno").textContent=`Question ${idx+1} of ${Q.length}`;
+  $("sc").textContent=`⭐ ${score} marks`;
+  $("pb").style.width=(idx/Q.length*100)+"%";
+  $("mean").textContent="“"+q.en+"”";
+  $("fb").innerHTML=""; $("nxt").classList.add("hidden"); $("chk").classList.remove("hidden"); $("clr").classList.remove("hidden");
+  draw();
+}
+function tileBtn(t,fn){
+  const b=document.createElement("button"); b.className="tile";
+  b.textContent=t.py;
+  if($("showZh").checked){b.innerHTML=`${t.py}<br><span class="zh">${t.zh}</span>`}
+  if(fn)b.onclick=fn; else b.disabled=true;
+  return b;
+}
+function draw(){
+  const a=$("ans"),p=$("pool"); a.innerHTML="";p.innerHTML="";
+  placed.forEach((t,i)=>a.appendChild(tileBtn(t,checked?null:()=>{pool.push(placed.splice(i,1)[0]);draw()})));
+  pool.forEach((t,i)=>p.appendChild(tileBtn(t,checked?null:()=>{placed.push(pool.splice(i,1)[0]);draw()})));
+  $("chk").disabled=checked||pool.length>0;
+}
+function speak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang="zh-CN";u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+$("chk").onclick=()=>{
+  const q=Q[idx]; checked=true;
+  const mine=placed.map(t=>t.py), ok=isRight(q,mine);
+  const right=`<b>${q.py.join(" ")}</b><br><span class="small">${q.zh.join("")}</span>`;
+  if(ok){score++;
+    const cheers=["Super! 🎉","Great job! 🌟","Wow, perfect! 🥳","You got it! 👏","Brilliant! 🚀"];
+    $("fb").innerHTML=`<div class="fb ok"><b>✔ ${cheers[Math.floor(Math.random()*cheers.length)]} +1 mark</b><br>${right}<br><button class="btn alt" style="margin-top:8px;padding:6px 12px;font-size:14px" id="say">🔊 Listen</button></div>`;
+  }else{
+    wrong.push({q,mine});
+    $("fb").innerHTML=`<div class="fb no"><b>✘ Not quite – that is okay! 0 marks</b><br>Your order: ${mine.join(" ")}<br>Correct order:<br>${right}<br><button class="btn alt" style="margin-top:8px;padding:6px 12px;font-size:14px" id="say">🔊 Listen</button></div>`;
+  }
+  $("say").onclick=()=>speak(q.zh.join(""));
+  $("sc").textContent=`⭐ ${score} marks`;
+  $("chk").classList.add("hidden"); $("clr").classList.add("hidden");
+  $("nxt").classList.remove("hidden"); $("nxt").textContent=idx===Q.length-1?"See my score card 🏆":"Next ▶";
+  draw();
+};
+$("clr").onclick=()=>{pool=pool.concat(placed);placed=[];draw()};
+$("nxt").onclick=()=>{ if(idx<Q.length-1){idx++;load()}else finish() };
+$("showZh").onchange=draw;
+$("goBtn").onclick=()=>startRound(ALL);
+
+function finish(){
+  $("game").classList.add("hidden"); const r=$("result"); r.classList.remove("hidden");
+  const n=Q.length, pct=Math.round(score/n*100);
+  const stars=pct>=90?5:pct>=75?4:pct>=60?3:pct>=40?2:1;
+  const msg=pct===100?"Perfect score! You are a Chinese superstar! 🌟🐼":
+    pct>=80?"Amazing work! You are so close to perfect. Try once more and beat your score! 💪":
+    pct>=50?"Good job! Every mistake is a clue that helps your brain grow. Try again – you will do even better! 🌱":
+    "Well done for finishing! Learning takes practice. Look at the answers below and try again – you can do it! 🤗";
+  let h=`<div class="stars">${"⭐".repeat(stars)}${"☆".repeat(5-stars)}</div>
+  <div class="big">${score} / ${n}</div>
+  <div class="center"><b>${pct}%</b> &nbsp;·&nbsp; ✔ ${score} correct &nbsp;·&nbsp; ✘ ${wrong.length} to improve</div>
+  <p class="center" style="font-size:17px">${msg}</p>
+  <div class="row" style="justify-content:center">
+    <button class="btn" id="again">🔁 Try again – same 50</button>
+    ${wrong.length?`<button class="btn alt" id="onlyW">💡 Practise my ${wrong.length} mistakes</button>`:""}
+  </div>`;
+  if(wrong.length){
+    h+=`<h3 style="margin-top:20px">📝 Review of mistakes</h3>`;
+    wrong.forEach(w=>{
+      h+=`<div class="err"><b>Q${w.q.id+1}.</b> ${w.q.en}<br>
+      <span style="color:var(--bad)">✘ You: ${w.mine.join(" ")}</span><br>
+      <span style="color:var(--ok)">✔ Correct: <b>${w.q.py.join(" ")}</b></span> <span class="small">(${w.q.zh.join("")})</span></div>`;
+    });
+  }else h+=`<p class="center">🎉 No mistakes to review!</p>`;
+  r.innerHTML=h;
+  $("again").onclick=()=>startRound(ALL);
+  const ow=$("onlyW"); if(ow) ow.onclick=()=>startRound(wrong.map(w=>w.q));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
