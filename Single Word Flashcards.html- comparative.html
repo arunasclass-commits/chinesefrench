@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>比 Sentences – Single Word Flashcards</title>
+<meta name="claude:search" content="Flashcards for 108 single Mandarin words taken from fifty 比 (bǐ, 'than') comparison sentences. Front shows pinyin, back shows the English meaning and an example sentence. Filter by group such as family, describing words or grammar words, shuffle, and mark cards as Got it or Again. Colourful, kid-friendly.">
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b2a33;--mute:#6f6b7a;--pri:#ff6b6b;--pri2:#ffb347;--ok:#2fb36d;--line:#f0e3cc;--gl:#b04a00;--tb:#9cc3ff}
+@media (prefers-color-scheme:dark){:root{--bg:#1e1c26;--card:#2a2833;--ink:#f4f1fa;--mute:#b4afc2;--line:#3d3a4a;--gl:#ffb27a}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:600px;margin:0 auto;padding:16px}
+h1{font-size:21px;margin:4px 0 4px}
+.sub{font-size:12px;color:var(--mute);margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--tb);background:transparent;color:var(--ink);border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+.chip.on{background:linear-gradient(135deg,var(--pri),var(--pri2));border-color:transparent;color:#fff;font-weight:700}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);margin-top:12px}
+.btn{border:0;border-radius:14px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--pri),var(--pri2))}
+.btn.alt{background:var(--tb);color:#10243d}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.tools{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.tools label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:4px 0}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .3s}
+.fc{min-height:240px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;border:2px dashed var(--tb);border-radius:16px;padding:16px;margin-top:10px}
+.cat{font-size:11px;color:var(--gl);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.pyb{font-size:38px;font-weight:700}
+.mb{font-size:24px;font-weight:600;line-height:1.3}
+.tap{font-size:12px;color:var(--mute);margin-top:14px}
+.ex{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);width:100%;font-size:14px}
+.ex .p{font-weight:600}
+.ex .e{color:var(--mute);font-size:13px}
+.ex mark{background:rgba(255,179,71,.45);color:inherit;border-radius:4px;padding:0 2px}
+.center{text-align:center}
+.big{font-size:50px;font-weight:800;margin:6px 0}
+.hidden{display:none}
+.foot{font-size:11px;color:var(--mute);text-align:center;margin:18px 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🐼 Single Word Flashcards</h1>
+  <div class="sub">108 words from the 50 比 sentences · pinyin only</div>
+  <div class="chips" id="chips"></div>
+  <div class="tools">
+    <label><input type="checkbox" id="rev"> Meaning first</label>
+    <label><input type="checkbox" id="shuf" checked> Shuffle</label>
+  </div>
+
+  <div class="card" id="play">
+    <div class="meta"><span id="no"></span><span id="known"></span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="fc" id="fc"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn alt" id="again">↻ Again</button>
+      <button class="btn alt" id="flip">Flip 🔄</button>
+      <button class="btn ok" id="got">✔ Got it</button>
+    </div>
+    <div class="row small" style="margin-top:10px;font-size:12px;color:var(--mute)">“Again” puts the card back at the end. “Got it” removes it from this round.</div>
+  </div>
+
+  <div class="card hidden" id="done"></div>
+  <div class="foot">© ChineseFrench Institute — Aruna's Class. All rights reserved. Original study material.</div>
+</div>
+<script>
+const V=[{"py": "wǒ", "m": "I, me", "c": "People & family", "ex": 0, "ep": "wǒ bǐ tā gāo", "ee": "I am taller than him."}, {"py": "nǐ", "m": "you", "c": "People & family", "ex": 9, "ep": "wǒ de shūbāo bǐ nǐ de zhòng", "ee": "My schoolbag is heavier than yours."}, {"py": "tā", "m": "he, she, him, her", "c": "People & family", "ex": 0, "ep": "wǒ bǐ tā gāo", "ee": "I am taller than him."}, {"py": "gēge", "m": "older brother", "c": "People & family", "ex": 2, "ep": "gēge bǐ wǒ dà sān suì", "ee": "My older brother is three years older than me."}, {"py": "dìdi", "m": "younger brother", "c": "People & family", "ex": 16, "ep": "dìdi bǐ wǒ ǎi duō le", "ee": "My younger brother is much shorter than me."}, {"py": "jiějie", "m": "older sister", "c": "People & family", "ex": 21, "ep": "jiějie bǐ wǒ cōngming", "ee": "My older sister is smarter than me."}, {"py": "mèimei", "m": "younger sister", "c": "People & family", "ex": 3, "ep": "mèimei bǐ wǒ xiǎo liǎng suì", "ee": "My younger sister is two years younger than me."}, {"py": "māma", "m": "mom", "c": "People & family", "ex": 28, "ep": "māma bǐ bàba qǐ de zǎo", "ee": "Mom gets up earlier than Dad."}, {"py": "bàba", "m": "dad", "c": "People & family", "ex": 28, "ep": "māma bǐ bàba qǐ de zǎo", "ee": "Mom gets up earlier than Dad."}, {"py": "yéye", "m": "grandfather (father's side)", "c": "People & family", "ex": 46, "ep": "yéye bǐ nǎinai dà liǎng suì", "ee": "Grandpa is two years older than Grandma."}, {"py": "nǎinai", "m": "grandmother (father's side)", "c": "People & family", "ex": 46, "ep": "yéye bǐ nǎinai dà liǎng suì", "ee": "Grandpa is two years older than Grandma."}, {"py": "Xiǎo Míng", "m": "Xiao Ming (a boy's name)", "c": "People & family", "ex": 47, "ep": "Xiǎo Míng bǐ Xiǎo Hóng gāo wǔ límǐ", "ee": "Xiao Ming is five centimetres taller than Xiao Hong."}, {"py": "Xiǎo Hóng", "m": "Xiao Hong (a girl's name)", "c": "People & family", "ex": 47, "ep": "Xiǎo Míng bǐ Xiǎo Hóng gāo wǔ límǐ", "ee": "Xiao Ming is five centimetres taller than Xiao Hong."}, {"py": "gāo", "m": "tall, high", "c": "Describing words", "ex": 0, "ep": "wǒ bǐ tā gāo", "ee": "I am taller than him."}, {"py": "ǎi", "m": "short (height)", "c": "Describing words", "ex": 1, "ep": "tā bǐ wǒ ǎi", "ee": "She is shorter than me."}, {"py": "dà", "m": "big; older (age)", "c": "Describing words", "ex": 2, "ep": "gēge bǐ wǒ dà sān suì", "ee": "My older brother is three years older than me."}, {"py": "xiǎo", "m": "small; younger (age)", "c": "Describing words", "ex": 3, "ep": "mèimei bǐ wǒ xiǎo liǎng suì", "ee": "My younger sister is two years younger than me."}, {"py": "lěng", "m": "cold", "c": "Describing words", "ex": 4, "ep": "jīntiān bǐ zuótiān lěng", "ee": "Today is colder than yesterday."}, {"py": "rè", "m": "hot", "c": "Describing words", "ex": 12, "ep": "xiàtiān bǐ dōngtiān rè", "ee": "Summer is hotter than winter."}, {"py": "guì", "m": "expensive", "c": "Describing words", "ex": 5, "ep": "zhège bǐ nàge guì", "ee": "This one is more expensive than that one."}, {"py": "piányi", "m": "cheap", "c": "Describing words", "ex": 6, "ep": "píngguǒ bǐ xiāngjiāo piányi", "ee": "Apples are cheaper than bananas."}, {"py": "kuài", "m": "fast", "c": "Describing words", "ex": 7, "ep": "fēijī bǐ huǒchē kuài", "ee": "A plane is faster than a train."}, {"py": "zhòng", "m": "heavy", "c": "Describing words", "ex": 8, "ep": "dàxiàng bǐ lǎohǔ zhòng", "ee": "An elephant is heavier than a tiger."}, {"py": "hǎo", "m": "good", "c": "Describing words", "ex": 11, "ep": "tā chàng de bǐ wǒ hǎo", "ee": "She sings better than me."}, {"py": "cōngming", "m": "smart", "c": "Describing words", "ex": 21, "ep": "jiějie bǐ wǒ cōngming", "ee": "My older sister is smarter than me."}, {"py": "máng", "m": "busy", "c": "Describing words", "ex": 22, "ep": "tā bǐ wǒ máng", "ee": "He is busier than me."}, {"py": "jìn", "m": "near, close", "c": "Describing words", "ex": 23, "ep": "wǒ jiā bǐ tā jiā jìn", "ee": "My home is closer than his home."}, {"py": "hǎokàn", "m": "good-looking, nice to look at", "c": "Describing words", "ex": 24, "ep": "hóngsè bǐ lánsè hǎokàn", "ee": "Red looks nicer than blue."}, {"py": "piàoliang", "m": "pretty", "c": "Describing words", "ex": 18, "ep": "zhè tiáo qúnzi bǐ nà tiáo piàoliang", "ee": "This skirt is prettier than that one."}, {"py": "nán", "m": "difficult", "c": "Describing words", "ex": 19, "ep": "Hànyǔ bǐ Yīngyǔ nán", "ee": "Chinese is harder than English."}, {"py": "róngyì", "m": "easy", "c": "Describing words", "ex": 20, "ep": "zhè dào tí bǐ nà dào tí róngyì", "ee": "This question is easier than that one."}, {"py": "yǒuyìsi", "m": "interesting", "c": "Describing words", "ex": 14, "ep": "zhè běn shū bǐ nà běn shū yǒuyìsi", "ee": "This book is more interesting than that book."}, {"py": "cháng", "m": "long", "c": "Describing words", "ex": 26, "ep": "Chángjiāng bǐ Huánghé cháng", "ee": "The Yangtze River is longer than the Yellow River."}, {"py": "shēn", "m": "deep", "c": "Describing words", "ex": 40, "ep": "dàhǎi bǐ hé shēn", "ee": "The sea is deeper than a river."}, {"py": "liàng", "m": "bright", "c": "Describing words", "ex": 48, "ep": "tàiyáng bǐ yuèliang liàng", "ee": "The sun is brighter than the moon."}, {"py": "duō", "m": "many, much, more", "c": "Describing words", "ex": 29, "ep": "wǒ bǐ tā chī de duō", "ee": "I eat more than him."}, {"py": "shǎo", "m": "few, less", "c": "Describing words", "ex": 39, "ep": "wǒ bǐ tā shǎo liǎng běn shū", "ee": "I have two fewer books than him."}, {"py": "zǎo", "m": "early", "c": "Describing words", "ex": 27, "ep": "tā bǐ wǒ zǎo dào", "ee": "He arrived earlier than me."}, {"py": "píngguǒ", "m": "apple", "c": "Things & places", "ex": 6, "ep": "píngguǒ bǐ xiāngjiāo piányi", "ee": "Apples are cheaper than bananas."}, {"py": "xiāngjiāo", "m": "banana", "c": "Things & places", "ex": 6, "ep": "píngguǒ bǐ xiāngjiāo piányi", "ee": "Apples are cheaper than bananas."}, {"py": "xīguā", "m": "watermelon", "c": "Things & places", "ex": 41, "ep": "xīguā bǐ píngguǒ dà", "ee": "A watermelon is bigger than an apple."}, {"py": "fēijī", "m": "airplane", "c": "Things & places", "ex": 7, "ep": "fēijī bǐ huǒchē kuài", "ee": "A plane is faster than a train."}, {"py": "huǒchē", "m": "train", "c": "Things & places", "ex": 7, "ep": "fēijī bǐ huǒchē kuài", "ee": "A plane is faster than a train."}, {"py": "dàxiàng", "m": "elephant", "c": "Things & places", "ex": 8, "ep": "dàxiàng bǐ lǎohǔ zhòng", "ee": "An elephant is heavier than a tiger."}, {"py": "lǎohǔ", "m": "tiger", "c": "Things & places", "ex": 8, "ep": "dàxiàng bǐ lǎohǔ zhòng", "ee": "An elephant is heavier than a tiger."}, {"py": "gǒu", "m": "dog", "c": "Things & places", "ex": 25, "ep": "xiǎo gǒu bǐ xiǎo māo dà", "ee": "The puppy is bigger than the kitten."}, {"py": "māo", "m": "cat", "c": "Things & places", "ex": 25, "ep": "xiǎo gǒu bǐ xiǎo māo dà", "ee": "The puppy is bigger than the kitten."}, {"py": "shūbāo", "m": "schoolbag", "c": "Things & places", "ex": 9, "ep": "wǒ de shūbāo bǐ nǐ de zhòng", "ee": "My schoolbag is heavier than yours."}, {"py": "shū", "m": "book", "c": "Things & places", "ex": 14, "ep": "zhè běn shū bǐ nà běn shū yǒuyìsi", "ee": "This book is more interesting than that book."}, {"py": "qúnzi", "m": "skirt", "c": "Things & places", "ex": 18, "ep": "zhè tiáo qúnzi bǐ nà tiáo piàoliang", "ee": "This skirt is prettier than that one."}, {"py": "Hànyǔ", "m": "Chinese language", "c": "Things & places", "ex": 19, "ep": "Hànyǔ bǐ Yīngyǔ nán", "ee": "Chinese is harder than English."}, {"py": "Yīngyǔ", "m": "English language", "c": "Things & places", "ex": 19, "ep": "Hànyǔ bǐ Yīngyǔ nán", "ee": "Chinese is harder than English."}, {"py": "Hànzì", "m": "Chinese characters", "c": "Things & places", "ex": 42, "ep": "tā xiě Hànzì xiě de bǐ wǒ hǎo", "ee": "He writes Chinese characters better than me."}, {"py": "tí", "m": "question, problem", "c": "Things & places", "ex": 20, "ep": "zhè dào tí bǐ nà dào tí róngyì", "ee": "This question is easier than that one."}, {"py": "zuòyè", "m": "homework", "c": "Things & places", "ex": 43, "ep": "jīntiān de zuòyè bǐ zuótiān de duō", "ee": "Today's homework is more than yesterday's."}, {"py": "hóngsè", "m": "red (colour)", "c": "Things & places", "ex": 24, "ep": "hóngsè bǐ lánsè hǎokàn", "ee": "Red looks nicer than blue."}, {"py": "lánsè", "m": "blue (colour)", "c": "Things & places", "ex": 24, "ep": "hóngsè bǐ lánsè hǎokàn", "ee": "Red looks nicer than blue."}, {"py": "dàhǎi", "m": "sea", "c": "Things & places", "ex": 40, "ep": "dàhǎi bǐ hé shēn", "ee": "The sea is deeper than a river."}, {"py": "hé", "m": "river", "c": "Things & places", "ex": 40, "ep": "dàhǎi bǐ hé shēn", "ee": "The sea is deeper than a river."}, {"py": "tàiyáng", "m": "sun", "c": "Things & places", "ex": 48, "ep": "tàiyáng bǐ yuèliang liàng", "ee": "The sun is brighter than the moon."}, {"py": "yuèliang", "m": "moon", "c": "Things & places", "ex": 48, "ep": "tàiyáng bǐ yuèliang liàng", "ee": "The sun is brighter than the moon."}, {"py": "diàn", "m": "shop", "c": "Things & places", "ex": 45, "ep": "zhè jiā diàn bǐ nà jiā diàn rén duō", "ee": "This shop has more people than that shop."}, {"py": "jiā", "m": "home, family", "c": "Things & places", "ex": 23, "ep": "wǒ jiā bǐ tā jiā jìn", "ee": "My home is closer than his home."}, {"py": "rén", "m": "person, people", "c": "Things & places", "ex": 45, "ep": "zhè jiā diàn bǐ nà jiā diàn rén duō", "ee": "This shop has more people than that shop."}, {"py": "Běijīng", "m": "Beijing", "c": "Things & places", "ex": 13, "ep": "Běijīng bǐ Shànghǎi lěng", "ee": "Beijing is colder than Shanghai."}, {"py": "Shànghǎi", "m": "Shanghai", "c": "Things & places", "ex": 13, "ep": "Běijīng bǐ Shànghǎi lěng", "ee": "Beijing is colder than Shanghai."}, {"py": "Chángjiāng", "m": "Yangtze River", "c": "Things & places", "ex": 26, "ep": "Chángjiāng bǐ Huánghé cháng", "ee": "The Yangtze River is longer than the Yellow River."}, {"py": "Huánghé", "m": "Yellow River", "c": "Things & places", "ex": 26, "ep": "Chángjiāng bǐ Huánghé cháng", "ee": "The Yangtze River is longer than the Yellow River."}, {"py": "límǐ", "m": "centimetre", "c": "Things & places", "ex": 47, "ep": "Xiǎo Míng bǐ Xiǎo Hóng gāo wǔ límǐ", "ee": "Xiao Ming is five centimetres taller than Xiao Hong."}, {"py": "jīntiān", "m": "today", "c": "Time words", "ex": 4, "ep": "jīntiān bǐ zuótiān lěng", "ee": "Today is colder than yesterday."}, {"py": "zuótiān", "m": "yesterday", "c": "Time words", "ex": 4, "ep": "jīntiān bǐ zuótiān lěng", "ee": "Today is colder than yesterday."}, {"py": "qùnián", "m": "last year", "c": "Time words", "ex": 44, "ep": "wǒ de Hànyǔ bǐ qùnián hǎo duō le", "ee": "My Chinese is much better than last year."}, {"py": "yǐqián", "m": "before, in the past", "c": "Time words", "ex": 49, "ep": "wǒ bǐ yǐqián gèng xǐhuan xué Hànyǔ", "ee": "I like learning Chinese even more than before."}, {"py": "xiàtiān", "m": "summer", "c": "Time words", "ex": 12, "ep": "xiàtiān bǐ dōngtiān rè", "ee": "Summer is hotter than winter."}, {"py": "dōngtiān", "m": "winter", "c": "Time words", "ex": 12, "ep": "xiàtiān bǐ dōngtiān rè", "ee": "Summer is hotter than winter."}, {"py": "pǎo", "m": "to run", "c": "Action words", "ex": 10, "ep": "tā pǎo de bǐ wǒ kuài", "ee": "He runs faster than me."}, {"py": "chàng", "m": "to sing", "c": "Action words", "ex": 11, "ep": "tā chàng de bǐ wǒ hǎo", "ee": "She sings better than me."}, {"py": "chī", "m": "to eat", "c": "Action words", "ex": 29, "ep": "wǒ bǐ tā chī de duō", "ee": "I eat more than him."}, {"py": "xiě", "m": "to write", "c": "Action words", "ex": 42, "ep": "tā xiě Hànzì xiě de bǐ wǒ hǎo", "ee": "He writes Chinese characters better than me."}, {"py": "qǐ", "m": "to get up", "c": "Action words", "ex": 28, "ep": "māma bǐ bàba qǐ de zǎo", "ee": "Mom gets up earlier than Dad."}, {"py": "dào", "m": "to arrive", "c": "Action words", "ex": 27, "ep": "tā bǐ wǒ zǎo dào", "ee": "He arrived earlier than me."}, {"py": "xǐhuan", "m": "to like", "c": "Action words", "ex": 36, "ep": "tā gēn wǒ yíyàng xǐhuan huà huàr", "ee": "She likes drawing, just like me."}, {"py": "huà", "m": "to draw", "c": "Action words", "ex": 36, "ep": "tā gēn wǒ yíyàng xǐhuan huà huàr", "ee": "She likes drawing, just like me."}, {"py": "huàr", "m": "picture, drawing", "c": "Action words", "ex": 36, "ep": "tā gēn wǒ yíyàng xǐhuan huà huàr", "ee": "She likes drawing, just like me."}, {"py": "xué", "m": "to study, to learn", "c": "Action words", "ex": 49, "ep": "wǒ bǐ yǐqián gèng xǐhuan xué Hànyǔ", "ee": "I like learning Chinese even more than before."}, {"py": "bǐ", "m": "than (compares two things)", "c": "Grammar words", "ex": 0, "ep": "wǒ bǐ tā gāo", "ee": "I am taller than him."}, {"py": "méiyǒu", "m": "not as … as (also: do not have)", "c": "Grammar words", "ex": 30, "ep": "jīntiān méiyǒu zuótiān lěng", "ee": "Today is not as cold as yesterday."}, {"py": "gēn", "m": "with  (gēn … yíyàng = the same as …)", "c": "Grammar words", "ex": 34, "ep": "wǒ gēn tā yíyàng gāo", "ee": "I am as tall as him."}, {"py": "yíyàng", "m": "the same", "c": "Grammar words", "ex": 34, "ep": "wǒ gēn tā yíyàng gāo", "ee": "I am as tall as him."}, {"py": "gèng", "m": "even more", "c": "Grammar words", "ex": 49, "ep": "wǒ bǐ yǐqián gèng xǐhuan xué Hànyǔ", "ee": "I like learning Chinese even more than before."}, {"py": "duō le", "m": "much more (after a describing word)", "c": "Grammar words", "ex": 16, "ep": "dìdi bǐ wǒ ǎi duō le", "ee": "My younger brother is much shorter than me."}, {"py": "yìdiǎnr", "m": "a little", "c": "Grammar words", "ex": 15, "ep": "wǒ bǐ tā gāo yìdiǎnr", "ee": "I am a little taller than him."}, {"py": "de", "m": "of, 's (shows who owns it)", "c": "Grammar words", "ex": 9, "ep": "wǒ de shūbāo bǐ nǐ de zhòng", "ee": "My schoolbag is heavier than yours."}, {"py": "de", "m": "after a verb: tells how well or how fast", "c": "Grammar words", "ex": 10, "ep": "tā pǎo de bǐ wǒ kuài", "ee": "He runs faster than me."}, {"py": "zhè", "m": "this", "c": "Grammar words", "ex": 14, "ep": "zhè běn shū bǐ nà běn shū yǒuyìsi", "ee": "This book is more interesting than that book."}, {"py": "nà", "m": "that", "c": "Grammar words", "ex": 14, "ep": "zhè běn shū bǐ nà běn shū yǒuyìsi", "ee": "This book is more interesting than that book."}, {"py": "zhège", "m": "this one", "c": "Grammar words", "ex": 5, "ep": "zhège bǐ nàge guì", "ee": "This one is more expensive than that one."}, {"py": "nàge", "m": "that one", "c": "Grammar words", "ex": 5, "ep": "zhège bǐ nàge guì", "ee": "This one is more expensive than that one."}, {"py": "yī / yí", "m": "one", "c": "Numbers & measure words", "ex": 38, "ep": "tā bǐ wǒ duō yí ge píngguǒ", "ee": "He has one more apple than me."}, {"py": "liǎng", "m": "two", "c": "Numbers & measure words", "ex": 3, "ep": "mèimei bǐ wǒ xiǎo liǎng suì", "ee": "My younger sister is two years younger than me."}, {"py": "sān", "m": "three", "c": "Numbers & measure words", "ex": 2, "ep": "gēge bǐ wǒ dà sān suì", "ee": "My older brother is three years older than me."}, {"py": "wǔ", "m": "five", "c": "Numbers & measure words", "ex": 47, "ep": "Xiǎo Míng bǐ Xiǎo Hóng gāo wǔ límǐ", "ee": "Xiao Ming is five centimetres taller than Xiao Hong."}, {"py": "suì", "m": "years old", "c": "Numbers & measure words", "ex": 2, "ep": "gēge bǐ wǒ dà sān suì", "ee": "My older brother is three years older than me."}, {"py": "ge", "m": "(general measure word)", "c": "Numbers & measure words", "ex": 35, "ep": "zhè liǎng ge píngguǒ yíyàng dà", "ee": "These two apples are the same size."}, {"py": "běn", "m": "(measure word for books)", "c": "Numbers & measure words", "ex": 14, "ep": "zhè běn shū bǐ nà běn shū yǒuyìsi", "ee": "This book is more interesting than that book."}, {"py": "tiáo", "m": "(measure word for skirts, long things)", "c": "Numbers & measure words", "ex": 18, "ep": "zhè tiáo qúnzi bǐ nà tiáo piàoliang", "ee": "This skirt is prettier than that one."}, {"py": "dào", "m": "(measure word for questions)", "c": "Numbers & measure words", "ex": 20, "ep": "zhè dào tí bǐ nà dào tí róngyì", "ee": "This question is easier than that one."}, {"py": "jiā", "m": "(measure word for shops)", "c": "Numbers & measure words", "ex": 45, "ep": "zhè jiā diàn bǐ nà jiā diàn rén duō", "ee": "This shop has more people than that shop."}];
+const $=id=>document.getElementById(id);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const cats=["All",...new Set(V.map(v=>v.c))];
+let cat="All",queue=[],total=0,gotN=0,flipped=false,round=[];
+const ch=$("chips");
+cats.forEach(c=>{const b=document.createElement("button");b.className="chip"+(c==="All"?" on":"");
+  b.textContent=c==="All"?`All (${V.length})`:`${c} (${V.filter(v=>v.c===c).length})`;
+  b.onclick=()=>{cat=c;[...ch.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");start()};ch.appendChild(b)});
+function start(){
+  round=V.filter(v=>cat==="All"||v.c===cat);
+  queue=$("shuf").checked?shuffle(round):round.slice();
+  total=queue.length;gotN=0;flipped=false;
+  $("play").classList.remove("hidden");$("done").classList.add("hidden");show();
+}
+function exHtml(v){
+  const p=v.ep.split(" ");
+  return `<div class="ex"><div class="p">${v.ep}</div><div class="e">${v.ee}</div></div>`;
+}
+function show(){
+  if(!queue.length){finish();return}
+  const v=queue[0],el=$("fc"),rev=$("rev").checked;
+  $("no").textContent=`${gotN} of ${total} learned`;$("known").textContent=`${queue.length} left`;
+  $("bar").style.width=(gotN/total*100)+"%";
+  const front=rev?`<div class="mb">${v.m}</div>`:`<div class="pyb">${v.py}</div>`;
+  const back=rev?`<div class="pyb">${v.py}</div>`:`<div class="mb">${v.m}</div>`;
+  el.innerHTML=`<div class="cat">${v.c}</div>`+(flipped?back+exHtml(v):front+`<div class="tap">Tap to flip</div>`);
+}
+$("fc").onclick=$("flip").onclick=()=>{if(queue.length){flipped=!flipped;show()}};
+$("got").onclick=()=>{if(!queue.length)return;queue.shift();gotN++;flipped=false;show()};
+$("again").onclick=()=>{if(!queue.length)return;queue.push(queue.shift());flipped=false;show()};
+$("rev").onchange=()=>{flipped=false;show()};
+$("shuf").onchange=start;
+function finish(){
+  $("play").classList.add("hidden");const d=$("done");d.classList.remove("hidden");
+  d.innerHTML=`<div class="center"><div style="font-size:46px">🏆</div><div class="big">${total} / ${total}</div>
+  <p style="font-size:17px">Wow! You learned all ${total} words in this group. Great job! 🌟🐼</p>
+  <div class="row"><button class="btn" id="redo">🔁 Practise again</button></div></div>`;
+  $("redo").onclick=start;
+}
+start();
+</script>
+</body>
+</html>
